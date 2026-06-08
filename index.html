@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>天气查询</title>
+
+<style>
+body{
+font-family:Arial;
+background:#87ceeb;
+text-align:center;
+padding:40px;
+}
+
+.box{
+background:white;
+border-radius:20px;
+padding:25px;
+max-width:400px;
+margin:auto;
+}
+
+input,button{
+font-size:18px;
+padding:12px;
+border-radius:10px;
+margin:8px;
+}
+
+button{
+background:#007aff;
+color:white;
+border:0;
+}
+
+#result{
+font-size:22px;
+margin-top:20px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="box">
+
+<h1>天气查询</h1>
+
+<input id="city" placeholder="输入城市，例如 Tokyo">
+
+<button onclick="getWeather()">
+查询
+</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+async function getWeather(){
+
+let city=document.getElementById("city").value;
+
+let result=document.getElementById("result");
+
+result.innerHTML="查询中...";
+
+try{
+
+let geo=await fetch(
+"https://geocoding-api.open-meteo.com/v1/search?name="+city+"&count=1"
+);
+
+let g=await geo.json();
+
+if(!g.results){
+result.innerHTML="找不到城市";
+return;
+}
+
+let p=g.results[0];
+
+let weather=await fetch(
+"https://api.open-meteo.com/v1/forecast?latitude="
++p.latitude+
+"&longitude="
++p.longitude+
+"&current_weather=true"
+);
+
+let d=await weather.json();
+
+result.innerHTML=
+p.name+
+"<br><br>温度："+d.current_weather.temperature+"℃"+
+"<br>风速："+d.current_weather.windspeed+" km/h";
+
+}
+catch(e){
+result.innerHTML="查询失败";
+}
+
+}
+
+</script>
+
+</body>
+</html>
